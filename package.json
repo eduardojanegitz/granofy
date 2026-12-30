@@ -1,0 +1,52 @@
+{
+  "name": "granofy",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev -p 3210",
+    "build": "prisma generate && next build",
+    "start": "next start -p 3210",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "db:local": "node scripts/banco-local.mjs",
+    "db:migrar": "prisma migrate deploy",
+    "db:papel": "node scripts/papel-do-app.mjs",
+    "segredos": "node scripts/segredos.mjs",
+    "icones": "node scripts/icones.mjs",
+    "preparar:producao": "node scripts/preparar-producao.mjs"
+  },
+  "dependencies": {
+    "@better-auth/passkey": "^1.7.32",
+    "@better-auth/prisma-adapter": "^1.7.32",
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "better-auth": "^1.7.32",
+    "motion": "^15.0.4",
+    "next": "^16.5.3",
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "dotenv": "^18.0.10",
+    "embedded-postgres": "^18.4.0-beta.17",
+    "prisma": "^7.10.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "effect": "^3.22.1",
+    "mysql2": "^3.24.7"
+  }
+}

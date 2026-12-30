@@ -1,0 +1,90 @@
+@import "tailwindcss";
+
+@theme {
+  --color-noite: #0b1026;
+  --color-superficie: #151c3b;
+  --color-relevo: #212b58;
+  --color-linha: #35417a;
+  --color-tangerina: #ff7a1a;
+  --color-tangerina-funda: #b94d05;
+  --color-creme: #fff3e0;
+  --color-creme-fundo: #dcc7a3;
+  --color-nevoa: #b4bddf;
+  --color-agua: #3c52a8;
+  --color-entrou: #6fdca6;
+  --color-saiu: #ff9a9a;
+  --font-numero: var(--fonte-numero), system-ui, sans-serif;
+  --font-sans: var(--fonte-texto), system-ui, sans-serif;
+  --ease-assentar: cubic-bezier(0.12, 0.9, 0.2, 1);
+}
+
+@layer base {
+  html { background: var(--color-noite); color: var(--color-creme); color-scheme: dark; -webkit-text-size-adjust: 100%; }
+  body { font-family: var(--font-sans); font-size: 1rem; line-height: 1.45; min-height: 100dvh; -webkit-tap-highlight-color: transparent; }
+  button, a, [role="button"], select, summary { touch-action: manipulation; }
+  button:not(:disabled), select, summary { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--color-tangerina); outline-offset: 3px; border-radius: 6px; }
+  .em-creme :focus-visible, .em-tangerina :focus-visible { outline-color: var(--color-noite); }
+  dialog { color: inherit; }
+  dialog::backdrop { background: rgb(5 8 20 / 0.72); }
+  h1, h2 { font-family: var(--font-numero); text-wrap: balance; }
+}
+
+@utility numero {
+  font-family: var(--font-numero);
+  font-variation-settings: "wdth" 88;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 0.95;
+}
+@utility tabular { font-family: var(--font-numero); font-variant-numeric: tabular-nums; white-space: nowrap; }
+@utility botao {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  min-height: 48px; padding: 0 1.25rem; border-radius: 16px; font-weight: 700;
+  background: var(--color-tangerina); color: var(--color-noite);
+  box-shadow: 0 4px 0 var(--color-tangerina-funda);
+  transition: transform 120ms, box-shadow 120ms;
+  &:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--color-tangerina-funda); }
+  &:disabled { opacity: 0.5; }
+}
+@utility botao-quieto {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  min-height: 44px; padding: 0 1rem; border-radius: 14px; font-weight: 650;
+  background: var(--color-relevo); color: var(--color-creme);
+  transition: transform 120ms;
+  &:active { transform: scale(0.97); }
+}
+@utility campo {
+  width: 100%; min-height: 48px; padding: 0 0.875rem; border-radius: 14px; font-size: 1rem;
+  background: var(--color-noite); color: var(--color-creme); border: 1.5px solid #6d7ab8;
+}
+@utility placa { background: var(--color-creme); color: var(--color-noite); box-shadow: 0 7px 0 var(--color-creme-fundo); }
+
+/* Capivara: cada parte tem seu próprio movimento. */
+.capi g { transform-box: fill-box; }
+.capi .respira { transform-origin: 50% 100%; animation: respira 4.2s ease-in-out infinite; }
+.capi .cabeca { transform-origin: 15% 90%; }
+.capi .orelha { transform-origin: 50% 100%; animation: orelha 6.5s ease-in-out infinite; }
+.capi .palpebra { transform-origin: 50% 0; animation: pisca 5.3s infinite; }
+.capi .pata-acena { transform-origin: 30% 15%; animation: acena 900ms ease-in-out 3 alternate; }
+.capi .zzz { animation: sobe 3.4s ease-in-out infinite; }
+.capi .festa { animation: pula 620ms var(--ease-assentar) 3 alternate; transform-origin: 50% 100%; }
+@keyframes respira { 50% { transform: scale(1.012, 1.022); } }
+@keyframes orelha { 0%, 90%, 100% { transform: rotate(0); } 93% { transform: rotate(-14deg); } 96% { transform: rotate(6deg); } }
+@keyframes pisca { 0%, 94%, 100% { transform: scaleY(0); } 96.5% { transform: scaleY(1); } }
+@keyframes acena { from { transform: rotate(-8deg); } to { transform: rotate(16deg); } }
+@keyframes sobe { 0% { opacity: 0; transform: translateY(8px); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateY(-10px); } }
+@keyframes pula { to { transform: translateY(-12px); } }
+.onda { animation: onda 7s linear infinite; }
+@keyframes onda { to { transform: translateX(-120px); } }
+.vapor { animation: sobe 5s ease-in-out infinite; }
+.pulsa { animation: pulsa 1.4s ease-in-out infinite alternate; }
+@keyframes pulsa { from { opacity: 0.45; } to { opacity: 0.9; } }
+dialog[open].folha > div { animation: abre 230ms var(--ease-assentar); }
+@keyframes abre { from { transform: translateY(40px); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .capi .palpebra { transform: scaleY(0); }
+  .capi .zzz { opacity: 1; }
+}
