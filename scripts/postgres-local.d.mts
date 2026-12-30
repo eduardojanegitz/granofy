@@ -1,1 +1,1 @@
-export function iniciarPostgres(o: { porta: number; dados?: string }): Promise<{ url: string; parar(): Promise<void> }>;
+export function startPostgres(o: { port: number; dataDir?: string }): Promise<{ url: string; stop(): Promise<void> }>;

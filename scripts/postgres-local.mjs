@@ -9,59 +9,59 @@ import { promisify } from "node:util";
 
 const exec = promisify(execFile);
 
-function binarios() {
-  const so = { win32: "windows", darwin: "darwin", linux: "linux" }[process.platform];
-  const pacote = `@embedded-postgres/${so}-${process.arch}`;
-  const raiz = createRequire(import.meta.url).resolve("embedded-postgres");
-  let dir = dirname(raiz);
-  while (!existsSync(join(dir, "node_modules", pacote))) {
-    const acima = dirname(dir);
-    if (acima === dir) throw new Error(`Pacote ${pacote} não encontrado`);
-    dir = acima;
+function resolveBinaries() {
+  const os = { win32: "windows", darwin: "darwin", linux: "linux" }[process.platform];
+  const packageName = `@embedded-postgres/${os}-${process.arch}`;
+  const root = createRequire(import.meta.url).resolve("embedded-postgres");
+  let dir = dirname(root);
+  while (!existsSync(join(dir, "node_modules", packageName))) {
+    const parent = dirname(dir);
+    if (parent === dir) throw new Error(`Pacote ${packageName} não encontrado`);
+    dir = parent;
   }
-  const origem = join(dir, "node_modules", pacote, "native");
-  if (process.platform !== "win32") return origem;
+  const source = join(dir, "node_modules", packageName, "native");
+  if (process.platform !== "win32") return source;
   // O Windows não executa caminhos com mais de 260 caracteres: usa uma cópia em pasta curta.
-  const destino = join(tmpdir(), "granofy-pg-18.4");
-  if (!existsSync(destino)) {
-    const parcial = `${destino}-${process.pid}`;
-    cpSync(origem, parcial, { recursive: true });
-    renameSync(parcial, destino);
+  const destination = join(tmpdir(), "granofy-pg-18.4");
+  if (!existsSync(destination)) {
+    const partial = `${destination}-${process.pid}`;
+    cpSync(source, partial, { recursive: true });
+    renameSync(partial, destination);
   }
-  return destino;
+  return destination;
 }
 
-export async function iniciarPostgres({ porta, dados }) {
-  const base = binarios();
+export async function startPostgres({ port, dataDir }) {
+  const base = resolveBinaries();
   const exe = (n) => join(base, "bin", process.platform === "win32" ? `${n}.exe` : n);
-  const efemero = !dados;
-  const pasta = dados ?? mkdtempSync(join(tmpdir(), "granofy-teste-"));
-  const senha = "somente-local";
-  if (!existsSync(join(pasta, "PG_VERSION"))) {
-    mkdirSync(pasta, { recursive: true });
-    const arquivo = join(tmpdir(), `granofy-${randomBytes(6).toString("hex")}`);
-    writeFileSync(arquivo, senha, { mode: 0o600 });
+  const ephemeral = !dataDir;
+  const dbDir = dataDir ?? mkdtempSync(join(tmpdir(), "granofy-teste-"));
+  const password = "local-only";
+  if (!existsSync(join(dbDir, "PG_VERSION"))) {
+    mkdirSync(dbDir, { recursive: true });
+    const file = join(tmpdir(), `granofy-${randomBytes(6).toString("hex")}`);
+    writeFileSync(file, password, { mode: 0o600 });
     try {
-      await exec(exe("initdb"), ["-D", pasta, "-U", "dono", "--auth=scram-sha-256", `--pwfile=${arquivo}`, "-E", "UTF8", "--locale=C"]);
+      await exec(exe("initdb"), ["-D", dbDir, "-U", "owner", "--auth=scram-sha-256", `--pwfile=${file}`, "-E", "UTF8", "--locale=C"]);
     } finally {
-      rmSync(arquivo, { force: true });
+      rmSync(file, { force: true });
     }
   }
-  const processo = spawn(exe("postgres"), ["-D", pasta, "-p", String(porta), "-h", "127.0.0.1"], { stdio: ["ignore", "ignore", "pipe"] });
-  let saida = "";
-  await new Promise((ok, falha) => {
-    const limite = setTimeout(() => falha(new Error(`Postgres não iniciou:\n${saida}`)), 30_000);
-    processo.stderr.on("data", (d) => {
-      saida = (saida + d).slice(-4000);
-      if (saida.includes("ready to accept connections")) { clearTimeout(limite); ok(); }
+  const child = spawn(exe("postgres"), ["-D", dbDir, "-p", String(port), "-h", "127.0.0.1"], { stdio: ["ignore", "ignore", "pipe"] });
+  let output = "";
+  await new Promise((ok, reject) => {
+    const timer = setTimeout(() => reject(new Error(`Postgres não iniciou:\n${output}`)), 30_000);
+    child.stderr.on("data", (d) => {
+      output = (output + d).slice(-4000);
+      if (output.includes("ready to accept connections")) { clearTimeout(timer); ok(); }
     });
-    processo.once("exit", (c) => { clearTimeout(limite); falha(new Error(`Postgres saiu com ${c}:\n${saida}`)); });
+    child.once("exit", (c) => { clearTimeout(timer); reject(new Error(`Postgres saiu com ${c}:\n${output}`)); });
   });
   return {
-    url: `postgresql://dono:${senha}@127.0.0.1:${porta}/postgres`,
-    async parar() {
-      await exec(exe("pg_ctl"), ["stop", "-D", pasta, "-m", "fast", "-w"]).catch(() => processo.kill());
-      if (efemero) rmSync(pasta, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+    url: `postgresql://owner:${password}@127.0.0.1:${port}/postgres`,
+    async stop() {
+      await exec(exe("pg_ctl"), ["stop", "-D", dbDir, "-m", "fast", "-w"]).catch(() => child.kill());
+      if (ephemeral) rmSync(dbDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
     },
   };
 }

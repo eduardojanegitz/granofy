@@ -10,12 +10,12 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "e2e": "playwright test",
-    "db:local": "node scripts/banco-local.mjs",
-    "db:migrar": "prisma migrate deploy",
-    "db:papel": "node scripts/papel-do-app.mjs",
-    "segredos": "node scripts/segredos.mjs",
-    "icones": "node scripts/icones.mjs",
-    "preparar:producao": "node scripts/preparar-producao.mjs"
+    "db:local": "node scripts/local-db.mjs",
+    "db:migrate": "prisma migrate deploy",
+    "db:role": "node scripts/app-role.mjs",
+    "secrets": "node scripts/secrets.mjs",
+    "icons": "node scripts/icons.mjs",
+    "deploy:prepare": "node scripts/prepare-deploy.mjs"
   },
   "dependencies": {
     "@better-auth/passkey": "^1.7.32",
